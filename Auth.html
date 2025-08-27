@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🚨 Authority Dashboard - Incident Management System</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Leaflet Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- DataTables -->
+  <link rel="stylesheet" href="https://cdn.datatables.net/2.0.7/css/dataTables.bootstrap5.css">
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+  <script src="https://cdn.datatables.net/2.0.7/js/dataTables.js"></script>
+  <script src="https://cdn.datatables.net/2.0.7/js/dataTables.bootstrap5.js"></script>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary: #8b5cf6;
+      --secondary: #06b6d4;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --info: #3b82f6;
+      --gradient-primary: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+      --gradient-secondary: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+      --gradient-success: linear-gradient(135deg, #10b981 0%, #14b8a6 100%);
+      --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+      --gradient-danger: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8fafc;
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --border-color: #e2e8f0;
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      --border-radius: 16px;
+      --transition: all 0.3s ease;
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --border-color: #334155;
+    }
+
+    * { transition: var(--transition); }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(236, 72, 153, 0.1) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .navbar {
+      background: var(--bg-primary) !important;
+      box-shadow: var(--shadow-lg);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .navbar-brand {
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+      font-size: 1.5rem;
+    }
+
+    .btn {
+      font-weight: 600;
+      border-radius: var(--border-radius);
+      padding: 0.75rem 1.5rem;
+      border: none;
+      transition: var(--transition);
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: var(--gradient-primary); color: white; }
+    .btn-success { background: var(--gradient-success); color: white; }
+    .btn-warning { background: var(--gradient-warning); color: white; }
+    .btn-info { background: var(--gradient-secondary); color: white; }
+    .btn-danger { background: var(--gradient-danger); color: white; }
+
+    .card {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-lg);
+      transition: var(--transition);
+    }
+
+    .card:hover { transform: translateY(-4px); }
+
+    .kpi-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--gradient-primary);
+    }
+
+    .kpi-card.kpi-success::after { background: var(--gradient-success); }
+    .kpi-card.kpi-warning::after { background: var(--gradient-warning); }
+    .kpi-card.kpi-info::after { background: var(--gradient-secondary); }
+    .kpi-card.kpi-danger::after { background: var(--gradient-danger); }
+
+    .kpi-value {
+      font-size: 3rem;
+      font-weight: 900;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .kpi-success .kpi-value { background: var(--gradient-success); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .kpi-warning .kpi-value { background: var(--gradient-warning); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .kpi-info .kpi-value { background: var(--gradient-secondary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .kpi-danger .kpi-value { background: var(--gradient-danger); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .table thead th {
+      background: var(--gradient-primary);
+      color: white;
+      border: none;
+      font-weight: 700;
+    }
+
+    .table tbody tr:hover {
+      background: rgba(139, 92, 246, 0.05);
+      transform: scale(1.01);
+    }
+
+    .leaflet-container {
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .theme-toggle {
+      background: var(--gradient-primary);
+      border: none;
+      border-radius: 50px;
+      width: 50px;
+      height: 50px;
+      color: white;
+      font-size: 1.2rem;
+    }
+
+    .status-section {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .badge {
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      border-radius: var(--border-radius);
+    }
+
+    .badge.bg-primary { background: var(--gradient-primary) !important; }
+    .badge.bg-success { background: var(--gradient-success) !important; }
+    .badge.bg-info { background: var(--gradient-secondary) !important; }
+    .badge.bg-warning { background: var(--gradient-warning) !important; }
+    .badge.bg-danger { background: var(--gradient-danger) !important; }
+  </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#">
+      <i class="fas fa-shield-alt"></i>
+      Authority Dashboard
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div id="nav" class="collapse navbar-collapse">
+      <ul class="navbar-nav ms-auto align-items-center gap-3">
+        <li class="nav-item">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="mockToggle">
+            <label class="form-check-label" for="mockToggle">
+              <i class="fas fa-database me-1"></i>Demo Mode
+            </label>
+          </div>
+        </li>
+        <li class="nav-item">
+          <button class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
+            <i class="fas fa-moon" id="themeIcon"></i>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="container-fluid my-4">
+
+  <!-- Status Panel -->
+  <section class="mb-4">
+    <div class="status-section p-4 d-flex flex-wrap align-items-center justify-content-between gap-4">
+      <div class="d-flex align-items-center gap-4">
+        <div class="d-flex align-items-center justify-content-center text-white rounded-3" 
+             style="width: 64px; height: 64px; background: var(--gradient-primary);">
+          <i class="fas fa-server fs-3"></i>
+        </div>
+        <div>
+          <div class="small text-muted fw-semibold text-uppercase">
+            <i class="fas fa-wifi text-success me-1"></i>
+            System Status
+          </div>
+          <div class="fw-bold fs-5" id="apiBaseLabel">Authority Command Center</div>
+          <div class="small text-success">
+            <i class="fas fa-circle" style="font-size: 0.5rem;"></i>
+            Connected & Operational
+            <span class="badge bg-success ms-2">
+              <i class="fas fa-shield-alt me-1"></i>Secure
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-3 flex-wrap">
+        <button id="refreshBtn" class="btn btn-outline-secondary">
+          <i class="fas fa-sync-alt me-1"></i>
+          Refresh Data
+        </button>
+        <div class="input-group" style="max-width: 400px;">
+          <span class="input-group-text">
+            <i class="fas fa-link me-1"></i>API
+          </span>
+          <input id="apiBaseInput" type="text" class="form-control" value="http://localhost:5000">
+          <button id="setApiBtn" class="btn btn-outline-primary">
+            <i class="fas fa-plug me-1"></i>Connect
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KPI Dashboard -->
+  <section class="row g-4 mb-4">
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="card kpi-card h-100 position-relative">
+        <div class="card-body d-flex align-items-center justify-content-between">
+          <div>
+            <div class="small text-muted fw-semibold text-uppercase mb-2">
+              <i class="fas fa-clipboard-list me-1"></i>Total Incidents
+            </div>
+            <div class="kpi-value" id="kpiTotal">—</div>
+            <div class="small text-muted">All reported incidents</div>
+          </div>
+          <div class="text-primary" style="font-size: 3rem;">
+            <i class="fas fa-exclamation-triangle"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="card kpi-card kpi-success h-100 position-relative">
+        <div class="card-body d-flex align-items-center justify-content-between">
+          <div>
+            <div class="small text-muted fw-semibold text-uppercase mb-2">
+              <i class="fas fa-camera me-1"></i>With Evidence
+            </div>
+            <div class="kpi-value" id="kpiMedia">—</div>
+            <div class="small text-muted">Visual evidence available</div>
+          </div>
+          <div class="text-success" style="font-size: 3rem;">
+            <i class="fas fa-photo-video"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="card kpi-card kpi-info h-100 position-relative">
+        <div class="card-body d-flex align-items-center justify-content-between">
+          <div>
+            <div class="small text-muted fw-semibold text-uppercase mb-2">
+              <i class="fas fa-map-marker-alt me-1"></i>GPS Tracked
+            </div>
+            <div class="kpi-value" id="kpiGeo">—</div>
+            <div class="small text-muted">Location verified</div>
+          </div>
+          <div class="text-info" style="font-size: 3rem;">
+            <i class="fas fa-crosshairs"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="card kpi-card kpi-warning h-100 position-relative">
+        <div class="card-body d-flex align-items-center justify-content-between">
+          <div>
+            <div class="small text-muted fw-semibold text-uppercase mb-2">
+              <i class="fas fa-clock me-1"></i>Recent (24h)
+            </div>
+            <div class="kpi-value" id="kpiRecent">—</div>
+            <div class="small text-muted">Last 24 hours</div>
+          </div>
+          <div class="text-warning" style="font-size: 3rem;">
+            <i class="fas fa-stopwatch"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Charts and Map Row -->
+  <section class="row g-4 mb-4">
+    <div class="col-lg-4">
+      <div class="card h-100">
+        <div class="card-header bg-primary text-white">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-chart-bar me-2"></i>
+            Incidents by Subcity
+          </h5>
+        </div>
+        <div class="card-body">
+          <canvas id="subcityChart" style="height: 300px;"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card h-100">
+        <div class="card-header bg-success text-white">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-chart-line me-2"></i>
+            Timeline Analysis
+          </h5>
+        </div>
+        <div class="card-body">
+          <canvas id="timeChart" style="height: 300px;"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card h-100">
+        <div class="card-header bg-info text-white">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-map me-2"></i>
+            Incident Locations
+          </h5>
+        </div>
+        <div class="card-body p-0">
+          <div id="map" style="height: 350px; border-radius: 0 0 var(--border-radius) var(--border-radius);"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Incident Reports Table -->
+  <section class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header bg-warning text-white">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-table me-2"></i>
+            Incident Reports Database
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table id="reportsTable" class="table table-striped table-hover">
+              <thead>
+                <tr>
+                  <th><i class="fas fa-clock me-1"></i>Timestamp</th>
+                  <th><i class="fas fa-file-alt me-1"></i>Description</th>
+                  <th><i class="fas fa-map-marker me-1"></i>Subcity</th>
+                  <th><i class="fas fa-location-arrow me-1"></i>District</th>
+                  <th><i class="fas fa-globe me-1"></i>Coordinates</th>
+                  <th><i class="fas fa-camera me-1"></i>Evidence</th>
+                  <th><i class="fas fa-eye me-1"></i>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Footer -->
+<footer class="bg-primary text-white py-4 mt-5">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-6">
+        <div class="d-flex align-items-center gap-3">
+          <i class="fas fa-shield-alt fa-2x"></i>
+          <div>
+            <h6 class="mb-0">Authority Dashboard</h6>
+            <small>Incident Management & Response System</small>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 text-md-end mt-3 mt-md-0">
+        <div class="d-flex justify-content-md-end gap-2 flex-wrap">
+          <span class="badge bg-light text-dark">
+            <i class="fab fa-bootstrap me-1"></i>Bootstrap 5
+          </span>
+          <span class="badge bg-light text-dark">
+            <i class="fas fa-map me-1"></i>Leaflet Maps
+          </span>
+          <span class="badge bg-light text-dark">
+            <i class="fas fa-chart-bar me-1"></i>Chart.js
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Dark Mode Functionality
+  const themeToggle = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+  const body = document.body;
+
+  const savedTheme = localStorage.getItem('theme') || 'light';
+  body.setAttribute('data-theme', savedTheme);
+  updateThemeIcon(savedTheme);
+
+  themeToggle.addEventListener('click', () => {
+    const currentTheme = body.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    body.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    updateThemeIcon(newTheme);
+  });
+
+  function updateThemeIcon(theme) {
+    themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+  }
+
+  // Update report status via API
+  async function updateReportStatus(reportId, newStatus) {
+    if(MOCK.enabled) {
+      const item = MOCK.items.find(r => r.report_id === reportId);
+      if(item) item.status = newStatus;
+      return;
+    }
+
+    const resp = await fetch(url(`/api/reports/${reportId}/status`), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: newStatus })
+    });
+
+    if(!resp.ok) throw new Error(`Failed to update status: ${resp.status}`);
+    return await resp.json();
+  }
+  // Configuration
+  const CONFIG = {
+    apiBase: localStorage.getItem('apiBase') || 'http://localhost:5000',
+    endpoints: { list: '/api/reports', create: '/api/report' }
+  };
+
+  // Elements
+  const apiBaseLabel = document.getElementById('apiBaseLabel');
+  const apiBaseInput = document.getElementById('apiBaseInput');
+  const setApiBtn = document.getElementById('setApiBtn');
+  const refreshBtn = document.getElementById('refreshBtn');
+  const mockToggle = document.getElementById('mockToggle');
+
+  apiBaseLabel.textContent = CONFIG.apiBase || 'Authority Command Center';
+  apiBaseInput.value = CONFIG.apiBase;
+
+  // Helpers
+  function url(path) { return (CONFIG.apiBase || '') + path; }
+  function fmt(value) { return value ?? '—'; }
+  function toDateStr(iso) {
+    try {
+      return new Date(iso).toLocaleString('en-US', {
+        year: 'numeric', month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    } catch { return iso; }
+  }
+
+  // Update report status via API
+  async function updateReportStatus(reportId, newStatus) {
+    if(MOCK.enabled) {
+      const item = MOCK.items.find(r => r.report_id === reportId);
+      if(item) item.status = newStatus;
+      return;
+    }
+
+    const resp = await fetch(url(`/api/reports/${reportId}/status`), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: newStatus })
+    });
+
+    if(!resp.ok) throw new Error(`Failed to update status: ${resp.status}`);
+    return await resp.json();
+  }
+  // Mock Data
+  let MOCK = {
+    enabled: false,
+    items: [
+      {
+        id: 1,
+        description: "Multi-vehicle collision at Meskel Square intersection during rush hour traffic",
+        subcity: "Kirkos", district: "03",
+        latitude: 8.9896, longitude: 38.7893,
+        media_url: "https://example.com/evidence1.jpg",
+        created_at: new Date(Date.now()-1000*60*60*6).toISOString()
+      },
+      {
+        id: 2,
+        description: "Pedestrian accident near Bole Medhanialem Church - medical assistance dispatched",
+        subcity: "Bole", district: "06",
+        latitude: 8.9938, longitude: 38.7909,
+        media_url: "",
+        created_at: new Date(Date.now()-1000*60*60*2).toISOString()
+      },
+      {
+        id: 3,
+        description: "Commercial truck breakdown blocking main traffic lane causing severe congestion",
+        subcity: "Yeka", district: "01",
+        latitude: 9.032, longitude: 38.806,
+        media_url: "https://example.com/evidence2.mp4",
+        created_at: new Date(Date.now()-1000*60*30).toISOString()
+      },
+      {
+        id: 4,
+        description: "Traffic signal malfunction at CMC intersection causing traffic backup",
+        subcity: "Addis Ketema", district: "02",
+        latitude: 9.0157, longitude: 38.7578,
+        media_url: "",
+        created_at: new Date(Date.now()-1000*60*90).toISOString()
+      },
+      {
+        id: 5,
+        description: "Minor fender-bender on Bole Road near Atlas Hotel",
+        subcity: "Bole", district: "08",
+        latitude: 8.9876, longitude: 38.7654,
+        media_url: "https://example.com/evidence3.jpg",
+        created_at: new Date(Date.now()-1000*60*15).toISOString()
+      }
+    ]
+  };
+
+  // Event Listeners
+  mockToggle.addEventListener('change', () => {
+    MOCK.enabled = mockToggle.checked;
+    showNotification(
+      MOCK.enabled ? 'Demo mode activated - Using sample data' : 'Live mode activated - Connecting to API',
+      'info'
+    );
+    loadEverything();
+  });
+
+  setApiBtn.addEventListener('click', () => {
+    CONFIG.apiBase = apiBaseInput.value.trim();
+    localStorage.setItem('apiBase', CONFIG.apiBase);
+    apiBaseLabel.textContent = CONFIG.apiBase || 'Authority Command Center';
+    showNotification('API endpoint updated successfully', 'success');
+    loadEverything();
+  });
+
+  refreshBtn.addEventListener('click', () => {
+    showNotification('Synchronizing data...', 'info');
+    loadEverything();
+  });
+
+  // Map
+  let map = L.map('map').setView([9.0108, 38.7613], 12);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap &copy; CartoDB'
+  }).addTo(map);
+  let markerLayer = L.layerGroup().addTo(map);
+
+  // Charts
+  let subcityChart, timeChart;
+
+  function buildCharts(items) {
+    // Subcity Chart
+    const subcityCounts = {};
+    items.forEach(r => {
+      const key = (r.subcity || 'Unknown').trim() || 'Unknown';
+      subcityCounts[key] = (subcityCounts[key] || 0) + 1;
+    });
+    const labels1 = Object.keys(subcityCounts);
+    const data1 = labels1.map(k => subcityCounts[k]);
+
+    const colors = [
+      'rgba(139, 92, 246, 0.8)', 'rgba(16, 185, 129, 0.8)', 'rgba(245, 158, 11, 0.8)',
+      'rgba(6, 182, 212, 0.8)', 'rgba(239, 68, 68, 0.8)', 'rgba(236, 72, 153, 0.8)'
+    ];
+
+    if(subcityChart) subcityChart.destroy();
+    subcityChart = new Chart(document.getElementById('subcityChart'), {
+      type: 'bar',
+      data: {
+        labels: labels1,
+        datasets: [{
+          label: 'Incidents',
+          data: data1,
+          backgroundColor: colors.slice(0, labels1.length),
+          borderColor: colors.slice(0, labels1.length).map(c => c.replace('0.8', '1')),
+          borderWidth: 2,
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, grid: { color: 'rgba(139, 92, 246, 0.1)' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+
+    // Time Chart
+    const buckets = {};
+    items.forEach(r => {
+      const d = new Date(r.created_at || Date.now());
+      const hour = new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours());
+      const key = hour.toISOString();
+      buckets[key] = (buckets[key] || 0) + 1;
+    });
+    const labels2 = Object.keys(buckets).sort();
+    const data2 = labels2.map(k => buckets[k]);
+
+    if(timeChart) timeChart.destroy();
+    timeChart = new Chart(document.getElementById('timeChart'), {
+      type: 'line',
+      data: {
+        labels: labels2.map(k => new Date(k).toLocaleString()),
+        datasets: [{
+          label: 'Incidents Over Time',
+          data: data2,
+          borderColor: 'rgba(16, 185, 129, 1)',
+          backgroundColor: 'rgba(16, 185, 129, 0.1)',
+          tension: 0.4,
+          fill: true,
+          pointBackgroundColor: 'rgba(16, 185, 129, 1)',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 3,
+          pointRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, grid: { color: 'rgba(16, 185, 129, 0.1)' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  // Update report status via API
+  async function updateReportStatus(reportId, newStatus) {
+    if(MOCK.enabled) {
+      const item = MOCK.items.find(r => r.report_id === reportId);
+      if(item) item.status = newStatus;
+      return;
+    }
+
+    const resp = await fetch(url(`/api/reports/${reportId}/status`), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: newStatus })
+    });
+
+    if(!resp.ok) throw new Error(`Failed to update status: ${resp.status}`);
+    return await resp.json();
+  }
+  // Table
+  let dataTable;
+  function buildTable(items) {
+    if(dataTable) dataTable.destroy();
+    const tbody = document.querySelector('#reportsTable tbody');
+    tbody.innerHTML = '';
+    items.forEach(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            <i class="fas fa-clock text-primary"></i>
+            ${fmt(toDateStr(r.created_at || r.time))}
+          </div>
+        </td>
+        <td>
+          <div class="d-flex align-items-start gap-2">
+            <i class="fas fa-file-alt text-info mt-1"></i>
+            <span>${fmt(r.description)}</span>
+          </div>
+        </td>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            <i class="fas fa-map-marker text-success"></i>
+            ${fmt(r.subcity)}
+          </div>
+        </td>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            <i class="fas fa-location-arrow text-warning"></i>
+            ${fmt(r.district)}
+          </div>
+        </td>
+        <td>
+          ${r.latitude && r.longitude ? `
+            <div class="d-flex align-items-center gap-2">
+              <i class="fas fa-globe text-info"></i>
+              <small>${r.latitude.toFixed(4)}, ${r.longitude.toFixed(4)}</small>
+            </div>
+          ` : '—'}
+        </td>
+        <td>
+          ${r.media_filename ? `
+            <span class="badge bg-success">
+              <i class="fas fa-check-circle me-1"></i>Available
+            </span>
+          ` : `
+            <span class="badge bg-secondary">
+              <i class="fas fa-times-circle me-1"></i>None
+            </span>
+          `}
+        </td>
+        <td>
+          ${r.media_filename ? `
+            <a href="${r.media_filename}" target="_blank" class="btn btn-sm btn-outline-primary">
+              <i class="fas fa-eye me-1"></i>View
+            </a>
+          ` : '—'}
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    dataTable = new DataTable('#reportsTable', {
+      paging: true,
+      pageLength: 10,
+      order: [[0, 'desc']],
+      language: {
+        search: "🔍 Search incidents:",
+        lengthMenu: "📄 Show _MENU_ incidents per page",
+        info: "📊 Showing _START_ to _END_ of _TOTAL_ incidents"
+      }
+    });
+  }
+
+  // Update report status via API
+  async function updateReportStatus(reportId, newStatus) {
+    if(MOCK.enabled) {
+      const item = MOCK.items.find(r => r.report_id === reportId);
+      if(item) item.status = newStatus;
+      return;
+    }
+
+    const resp = await fetch(url(`/api/reports/${reportId}/status`), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: newStatus })
+    });
+
+    if(!resp.ok) throw new Error(`Failed to update status: ${resp.status}`);
+    return await resp.json();
+  }
+  // Map Markers
+  function plotMarkers(items) {
+    markerLayer.clearLayers();
+    items.forEach(r => {
+      if(r.latitude && r.longitude) {
+        const colors = ['#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#06b6d4'];
+        const color = colors[r.id % colors.length];
+
+        const marker = L.marker([r.latitude, r.longitude], {
+          icon: L.divIcon({
+            className: 'custom-marker',
+            html: `
+              <div style="
+                width: 40px; height: 40px;
+                background: ${color};
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+                border: 3px solid white;
+              ">
+                <i class="fas fa-exclamation-triangle text-white" style="font-size: 16px;"></i>
+              </div>
+            `,
+            iconSize: [40, 40],
+            iconAnchor: [20, 20]
+          })
+        }).addTo(markerLayer);
+
+        const popupContent = `
+          <div style="min-width: 300px;">
+            <h6 style="color: ${color}; margin-bottom: 10px;">
+              <i class="fas fa-exclamation-triangle me-2"></i>
+              Incident Report #${r.id}
+            </h6>
+            <p><strong>${r.description || 'No description available'}</strong></p>
+            <div style="margin-bottom: 8px;">
+              <small><strong>Location:</strong> ${r.subcity || 'Unknown'} ${r.district ? '• Zone ' + r.district : ''}</small>
+            </div>
+            <div style="margin-bottom: 8px;">
+              <small><strong>Time:</strong> ${toDateStr(r.created_at || r.time)}</small>
+            </div>
+            ${r.media_filename ? `
+              <div style="margin-top: 10px;">
+                <a href="${r.media_filename}" target="_blank" style="
+                  color: white;
+                  background: ${color};
+                  padding: 8px 12px;
+                  border-radius: 8px;
+                  text-decoration: none;
+                  font-size: 12px;
+                  display: inline-flex;
+                  align-items: center;
+                  gap: 6px;
+                ">
+                  <i class="fas fa-camera"></i>
+                  View Evidence
+                </a>
+              </div>
+            ` : ''}
+          </div>
+        `;
+        marker.bindPopup(popupContent, { maxWidth: 350 });
+      }
+    });
+  }
+
+  // Update report status via API
+  async function updateReportStatus(reportId, newStatus) {
+    if(MOCK.enabled) {
+      const item = MOCK.items.find(r => r.report_id === reportId);
+      if(item) item.status = newStatus;
+      return;
+    }
+
+    const resp = await fetch(url(`/api/reports/${reportId}/status`), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: newStatus })
+    });
+
+    if(!resp.ok) throw new Error(`Failed to update status: ${resp.status}`);
+    return await resp.json();
+  }
+  // Data Loading
+  async function fetchReports() {
+    if(MOCK.enabled) return structuredClone(MOCK.items);
+
+    const resp = await fetch(url(CONFIG.endpoints.list));
+    if(!resp.ok) throw new Error('API connection failed: ' + resp.status);
+    const response = await resp.json();
+    const data = response.data || response;
+    return data.map((r, idx) => ({
+      id: r.id ?? idx + 1,
+      report_id: r.report_id ?? r.id ?? idx + 1,
+      status: r.status ?? "pending",
+      description: r.description ?? r.details ?? r.note ?? '',
+      subcity: r.subcity ?? r.city ?? r.area ?? '',
+      district: r.district ?? r.woreda ?? '',
+      latitude: Number(r.latitude ?? r.lat ?? NaN),
+      longitude: Number(r.longitude ?? r.lng ?? r.lon ?? NaN),
+      media_url: r.media_filename ?? r.media ?? r.file_url ?? '',
+      created_at: r.created_at ?? r.createdAt ?? r.time ?? r.timestamp ?? new Date().toISOString(),
+    }));
+  }
+
+  // Update report status via API
+  async function updateReportStatus(reportId, newStatus) {
+    if(MOCK.enabled) {
+      const item = MOCK.items.find(r => r.report_id === reportId);
+      if(item) item.status = newStatus;
+      return;
+    }
+
+    const resp = await fetch(url(`/api/reports/${reportId}/status`), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: newStatus })
+    });
+
+    if(!resp.ok) throw new Error(`Failed to update status: ${resp.status}`);
+    return await resp.json();
+  }
+  async function loadEverything() {
+    try {
+      document.body.style.cursor = 'progress';
+      showLoadingState();
+
+      const items = await fetchReports();
+
+      // Update KPIs
+      animateKPI('kpiTotal', items.length);
+      animateKPI('kpiMedia', items.filter(r => r.media_filename).length);
+      animateKPI('kpiGeo', items.filter(r => r.latitude && r.longitude).length);
+      animateKPI('kpiRecent', items.filter(r => {
+        const reportTime = new Date(r.created_at);
+        const dayAgo = new Date(Date.now() - 24*60*60*1000);
+        return reportTime > dayAgo;
+      }).length);
+
+      buildCharts(items);
+      buildTable(items);
+      plotMarkers(items);
+
+      hideLoadingState();
+      showNotification('Data synchronized successfully', 'success');
+    } catch(err) {
+      console.error(err);
+      showNotification('Failed to load data: ' + err.message, 'danger');
+      hideLoadingState();
+    } finally {
+      document.body.style.cursor = 'default';
+    }
+  }
+
+  // Update report status via API
+  async function updateReportStatus(reportId, newStatus) {
+    if(MOCK.enabled) {
+      const item = MOCK.items.find(r => r.report_id === reportId);
+      if(item) item.status = newStatus;
+      return;
+    }
+
+    const resp = await fetch(url(`/api/reports/${reportId}/status`), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: newStatus })
+    });
+
+    if(!resp.ok) throw new Error(`Failed to update status: ${resp.status}`);
+    return await resp.json();
+  }
+  // UI Functions
+  function showLoadingState() {
+    ['kpiTotal', 'kpiMedia', 'kpiGeo', 'kpiRecent'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.textContent = '⧗';
+        el.style.opacity = '0.6';
+      }
+    });
+  }
+
+  // Update report status via API
+  async function updateReportStatus(reportId, newStatus) {
+    if(MOCK.enabled) {
+      const item = MOCK.items.find(r => r.report_id === reportId);
+      if(item) item.status = newStatus;
+      return;
+    }
+
+    const resp = await fetch(url(`/api/reports/${reportId}/status`), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: newStatus })
+    });
+
+    if(!resp.ok) throw new Error(`Failed to update status: ${resp.status}`);
+    return await resp.json();
+  }
+  function hideLoadingState() {
+    ['kpiTotal', 'kpiMedia', 'kpiGeo', 'kpiRecent'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.opacity = '1';
+    });
+  }
+
+  // Update report status via API
+  async function updateReportStatus(reportId, newStatus) {
+    if(MOCK.enabled) {
+      const item = MOCK.items.find(r => r.report_id === reportId);
+      if(item) item.status = newStatus;
+      return;
+    }
+
+    const resp = await fetch(url(`/api/reports/${reportId}/status`), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: newStatus })
+    });
+
+    if(!resp.ok) throw new Error(`Failed to update status: ${resp.status}`);
+    return await resp.json();
+  }
+  function animateKPI(elementId, newValue) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+
+    const currentValue = parseInt(element.textContent) || 0;
+    if (currentValue === newValue) {
+      element.textContent = newValue;
+      return;
+    }
+
+    const duration = 2000;
+    const steps = 60;
+    const stepValue = (newValue - currentValue) / steps;
+    let currentStep = 0;
+
+    const timer = setInterval(() => {
+      currentStep++;
+      const displayValue = Math.round(currentValue + (stepValue * currentStep));
+      element.textContent = displayValue;
+
+      if (currentStep >= steps) {
+        clearInterval(timer);
+        element.textContent = newValue;
+      }
+    }, duration / steps);
+  }
+
+  // Update report status via API
+  async function updateReportStatus(reportId, newStatus) {
+    if(MOCK.enabled) {
+      const item = MOCK.items.find(r => r.report_id === reportId);
+      if(item) item.status = newStatus;
+      return;
+    }
+
+    const resp = await fetch(url(`/api/reports/${reportId}/status`), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: newStatus })
+    });
+
+    if(!resp.ok) throw new Error(`Failed to update status: ${resp.status}`);
+    return await resp.json();
+  }
+  function showNotification(message, type = 'info') {
+    const colors = {
+      success: '#10b981',
+      danger: '#ef4444',
+      info: '#8b5cf6',
+      warning: '#f59e0b'
+    };
+
+    const toast = document.createElement('div');
+    toast.className = 'position-fixed top-0 end-0 m-3';
+    toast.style.zIndex = '9999';
+    toast.innerHTML = `
+      <div class="alert alert-${type} alert-dismissible fade show" role="alert" style="
+        border-radius: 16px;
+        font-weight: 500;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        min-width: 320px;
+      ">
+        <strong>System:</strong> ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    `;
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+      if (toast.parentNode) toast.remove();
+    }, 6000);
+  }
+
+  // Update report status via API
+  async function updateReportStatus(reportId, newStatus) {
+    if(MOCK.enabled) {
+      const item = MOCK.items.find(r => r.report_id === reportId);
+      if(item) item.status = newStatus;
+      return;
+    }
+
+    const resp = await fetch(url(`/api/reports/${reportId}/status`), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: newStatus })
+    });
+
+    if(!resp.ok) throw new Error(`Failed to update status: ${resp.status}`);
+    return await resp.json();
+  }
+  // Initialize
+  document.addEventListener('DOMContentLoaded', function() {
+    showNotification('Authority Dashboard initialized - Ready for incident monitoring', 'success');
+    loadEverything();
+  });
+</script>
+</body>
+</html>
